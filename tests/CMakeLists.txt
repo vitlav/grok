@@ -1122,7 +1122,9 @@ if(GRK_DATA_ROOT)
 endif()
 
 # needs page sized files, so it only runs where the page size is known
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+# the mmap interposer uses the raw SYS_mmap with a 64-bit off_t: 64-bit Linux
+# only (on 32-bit SYS_mmap takes an argument block and mmap64 an off64_t)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SIZEOF_VOID_P EQUAL 8)
   add_executable(grk_mapped_offset_test GrkMappedOffsetTest.cpp)
   target_link_libraries(grk_mapped_offset_test ${GROK_CORE_NAME} spdlog::spdlog)
   add_test(NAME grk_mapped_offset_test COMMAND grk_mapped_offset_test)
